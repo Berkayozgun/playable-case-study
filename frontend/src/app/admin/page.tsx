@@ -1,19 +1,95 @@
 'use client';
 
-import AuthGuard from '@/components/AuthGuard';
+import { useState } from 'react';
+import AuthGuard from '../../components/AuthGuard';
+import AdminProductList from '../../components/admin/AdminProductList';
+import AdminOrderList from '../../components/admin/AdminOrderList';
+import ProductForm from '../../components/admin/ProductForm';
+import { Product } from '../../types';
+
+function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState<'products' | 'orders'>('products');
+  const [showProductForm, setShowProductForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const handleEdit = (product: Product) => {
+    setEditingProduct(product);
+    setShowProductForm(true);
+  };
+
+  const handleAdd = () => {
+    setEditingProduct(null);
+    setShowProductForm(true);
+  };
+
+  const handleFormClose = () => {
+    setShowProductForm(false);
+    setEditingProduct(null);
+  };
+
+  const handleFormSuccess = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
+
+  return (
+    <div className="min-h-screen bg-zinc-50 dark:bg-black">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold mb-8 text-gray-900 dark:text-zinc-50">Admin Paneli</h1>
+
+        {/* Tab Navigation */}
+        <div className="mb-6 border-b border-gray-200 dark:border-zinc-700">
+          <nav className="flex space-x-8">
+            <button
+              onClick={() => setActiveTab('products')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === 'products'
+                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                }`}
+            >
+              Ürün Yönetimi
+            </button>
+            <button
+              onClick={() => setActiveTab('orders')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === 'orders'
+                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                }`}
+            >
+              Sipariş Yönetimi
+            </button>
+          </nav>
+        </div>
+
+        {/* Content */}
+        <div>
+          {activeTab === 'products' && (
+            <AdminProductList
+              onEdit={handleEdit}
+              onAdd={handleAdd}
+              refreshTrigger={refreshTrigger}
+            />
+          )}
+          {activeTab === 'orders' && <AdminOrderList />}
+        </div>
+
+        {/* Product Form Modal */}
+        {showProductForm && (
+          <ProductForm
+            product={editingProduct}
+            onClose={handleFormClose}
+            onSuccess={handleFormSuccess}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AdminPage() {
   return (
-    <AuthGuard role="admin">
-      <div className="min-h-screen bg-gray-100 p-8">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">Admin Dashboard</h1>
-          <div className="bg-white shadow rounded-lg p-6">
-            <p className="text-gray-700">Welcome to the admin area. Only admins can see this.</p>
-            {/* Admin content goes here */}
-          </div>
-        </div>
-      </div>
+    <AuthGuard requiredRole="admin">
+      <AdminDashboard />
     </AuthGuard>
   );
 }

@@ -6,10 +6,10 @@ import { useAuthStore } from '../store/authStore';
 
 interface AuthGuardProps {
     children: React.ReactNode;
-    role?: 'admin' | 'customer';
+    requiredRole?: 'admin' | 'customer';
 }
 
-const AuthGuard = ({ children, role }: AuthGuardProps) => {
+const AuthGuard = ({ children, requiredRole }: AuthGuardProps) => {
     const { isAuthenticated, user, checkAuth, isLoading } = useAuthStore();
     const router = useRouter();
 
@@ -21,17 +21,17 @@ const AuthGuard = ({ children, role }: AuthGuardProps) => {
         if (!isLoading) {
             if (!isAuthenticated) {
                 router.push('/login');
-            } else if (role && user?.role !== role) {
+            } else if (requiredRole && user?.role !== requiredRole) {
                 router.push('/');
             }
         }
-    }, [isAuthenticated, user, role, router, isLoading]);
+    }, [isAuthenticated, user, requiredRole, router, isLoading]);
 
     if (isLoading) {
         return <div className="flex justify-center items-center h-screen">Loading...</div>;
     }
 
-    if (!isAuthenticated || (role && user?.role !== role)) {
+    if (!isAuthenticated || (requiredRole && user?.role !== requiredRole)) {
         return null;
     }
 

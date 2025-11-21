@@ -6,6 +6,8 @@ export interface Product {
   stock: number;
   category: string;
   imageUrl?: string;
+  rating?: number;
+  numReviews?: number;
   createdAt: string;
   updatedAt: string;
 }
