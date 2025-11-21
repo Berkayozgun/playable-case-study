@@ -28,7 +28,11 @@ const getProducts = async (req: Request, res: Response) => {
     if (req.query.rating) ratingFilter.$gte = Number(req.query.rating);
     const rating = req.query.rating ? { rating: ratingFilter } : {};
 
-    const count = await Product.countDocuments({ ...keyword, ...category, ...price, ...rating });
+    // Stok Filtresi - Müşteriler için stokta olmayan ürünleri gizle
+    // Admin için tüm ürünleri göster (showOutOfStock=true parametresi ile)
+    const stockFilter = req.query.showOutOfStock === 'true' ? {} : { stock: { $gt: 0 } };
+
+    const count = await Product.countDocuments({ ...keyword, ...category, ...price, ...rating, ...stockFilter });
 
     // Sıralama
     let sort: any = { createdAt: -1 }; // Varsayılan: En yeni
@@ -40,7 +44,7 @@ const getProducts = async (req: Request, res: Response) => {
       else if (sortParam === 'newest') sort = { createdAt: -1 };
     }
 
-    const products = await Product.find({ ...keyword, ...category, ...price, ...rating })
+    const products = await Product.find({ ...keyword, ...category, ...price, ...rating, ...stockFilter })
       .sort(sort)
       .limit(pageSize)
       .skip(pageSize * (page - 1));

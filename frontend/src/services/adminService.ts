@@ -9,9 +9,19 @@ const getAuthHeader = () => {
     };
 };
 
+// Dashboard Statistics
+export const getDashboardStats = async () => {
+    const res = await fetch(`${API_URL}/dashboard/stats`, {
+        headers: getAuthHeader(),
+        cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('Failed to fetch dashboard stats');
+    return res.json();
+};
+
 // Product Management
 export const getAllProductsAdmin = async () => {
-    const res = await fetch(`${API_URL}/products`, {
+    const res = await fetch(`${API_URL}/products?showOutOfStock=true`, {
         headers: getAuthHeader(),
         cache: 'no-store'
     });

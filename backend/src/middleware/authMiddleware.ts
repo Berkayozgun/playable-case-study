@@ -32,3 +32,12 @@ export const protect = async (req: AuthRequest, res: Response, next: NextFunctio
         res.status(401).json({ message: 'Not authorized, no token' });
     }
 };
+
+// Admin middleware - check if user is admin
+export const admin = (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (req.user && req.user.role === 'admin') {
+        next();
+    } else {
+        res.status(403).json({ message: 'Admin yetkisi gerekli' });
+    }
+};
