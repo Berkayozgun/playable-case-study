@@ -33,6 +33,10 @@ function ClientHeaderContent() {
               <span className="text-lg ml-2">({totalPrice.toFixed(2)} TL)</span>
             )}
           </Link>
+          {/* Admin Paneli Linki (geçici, daha sonra yetkilendirme ile kontrol edilebilir) */}
+          <Link href="/admin" className="text-lg hover:text-gray-300 transition-colors duration-200">
+            Admin
+          </Link>
         </div>
       </nav>
     </header>

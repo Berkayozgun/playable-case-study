@@ -102,5 +102,29 @@ var createOrder = function (req, res) { return __awaiter(void 0, void 0, void 0,
         }
     });
 }); };
-export { createOrder };
+var getAllOrders = function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
+    var orders, error_2, message;
+    return __generator(this, function (_a) {
+        switch (_a.label) {
+            case 0:
+                _a.trys.push([0, 2, , 3]);
+                return [4 /*yield*/, Order.find({}).populate('user', 'name email').populate('items.product', 'name imageUrl')];
+            case 1:
+                orders = _a.sent();
+                res.json(orders);
+                return [3 /*break*/, 3];
+            case 2:
+                error_2 = _a.sent();
+                message = 'Siparişler çekilirken bir hata oluştu.';
+                if (error_2 instanceof Error) {
+                    message = error_2.message;
+                }
+                console.error('Tüm siparişleri çekme hatası:', error_2);
+                res.status(500).json({ message: message });
+                return [3 /*break*/, 3];
+            case 3: return [2 /*return*/];
+        }
+    });
+}); };
+export { createOrder, getAllOrders };
 //# sourceMappingURL=orderController.js.map

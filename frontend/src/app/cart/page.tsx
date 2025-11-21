@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation'; // useRouter eklendi
 function ClientCartContent() {
   const [items, setItems] = useState<any[]>([]);
   const [totalPrice, setTotalPrice] = useState(0);
-  const cartState = useCartStore(); // Tüm store state'ini al
+  const cartStoreState = useCartStore(); // Tüm store state'ini al
 
   const [shippingAddress, setShippingAddress] = useState({
     street: '',
@@ -22,15 +22,11 @@ function ClientCartContent() {
 
   const router = useRouter();
 
-  const addToCart = cartState.addToCart;
-  const removeFromCart = cartState.removeFromCart;
-  const clearCart = cartState.clearCart;
-
   // Sadece istemci tarafında state'i güncelle
   useEffect(() => {
-    setItems(cartState.items);
-    setTotalPrice(cartState.totalPrice);
-  }, [cartState.items, cartState.totalPrice]); // Bağımlılık dizisi eklendi
+    setItems(cartStoreState.items);
+    setTotalPrice(cartStoreState.totalPrice);
+  }, [cartStoreState.items, cartStoreState.totalPrice]); // Bağımlılık dizisi eklendi
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -73,7 +69,7 @@ function ClientCartContent() {
 
       const data = await res.json();
       console.log('Sipariş başarıyla oluşturuldu:', data);
-      clearCart();
+      cartStoreState.clearCart(); // Sepeti temizle
       router.push('/'); // Sipariş sonrası ana sayfaya yönlendir
     } catch (err: any) {
       setError(err.message || 'Sipariş oluşturulurken bir hata oluştu.');
@@ -116,14 +112,14 @@ function ClientCartContent() {
               </div>
               <div className="flex items-center space-x-4">
                 <button
-                  onClick={() => removeFromCart(item._id)}
+                  onClick={() => cartStoreState.removeFromCart(item._id)}
                   className="bg-red-500 text-white py-1 px-3 rounded-md hover:bg-red-600 transition-colors duration-200"
                 >
                   -
                 </button>
                 <span className="text-lg font-medium text-gray-900 dark:text-zinc-50">{item.quantity}</span>
                 <button
-                  onClick={() => addToCart(item)}
+                  onClick={() => cartStoreState.addToCart(item)}
                   className="bg-green-500 text-white py-1 px-3 rounded-md hover:bg-green-600 transition-colors duration-200"
                 >
                   +
@@ -131,7 +127,7 @@ function ClientCartContent() {
                 <button
                   onClick={() => {
                     for (let i = 0; i < item.quantity; i++) {
-                      removeFromCart(item._id);
+                      cartStoreState.removeFromCart(item._id);
                     }
                   }}
                   className="ml-4 text-red-600 hover:text-red-800 transition-colors duration-200"
@@ -211,7 +207,7 @@ function ClientCartContent() {
 
           <div className="flex justify-between items-center mt-6">
             <button
-              onClick={clearCart}
+              onClick={cartStoreState.clearCart}
               className="bg-gray-400 text-white py-2 px-4 rounded-md hover:bg-gray-500 transition-colors duration-200"
             >
               Sepeti Temizle

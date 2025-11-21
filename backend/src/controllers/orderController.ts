@@ -60,4 +60,22 @@ const createOrder = async (req: Request, res: Response) => {
   }
 };
 
-export { createOrder };
+const getAllOrders = async (req: Request, res: Response) => {
+  // Geçici admin kontrolü (Gerçek uygulamada JWT veya session ile yapılır)
+  // req.user.isAdmin gibi bir kontrol burada olmalı
+  // Şimdilik herhangi bir kullanıcı erişebilir varsayıyoruz veya mock bir admin ID ile kontrol edebiliriz.
+
+  try {
+    const orders = await Order.find({}).populate('user', 'name email').populate('items.product', 'name imageUrl');
+    res.json(orders);
+  } catch (error: unknown) {
+    let message = 'Siparişler çekilirken bir hata oluştu.';
+    if (error instanceof Error) {
+      message = error.message;
+    }
+    console.error('Tüm siparişleri çekme hatası:', error);
+    res.status(500).json({ message });
+  }
+};
+
+export { createOrder, getAllOrders };

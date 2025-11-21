@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import cors from 'cors'; // cors eklendi
 import productRoutes from './routes/productRoutes.js';
 import orderRoutes from './routes/orderRoutes.js'; // orderRoutes eklendi
+import './models/User.js'; // User modelini kaydetmek için import edildi
+import './models/Product.js'; // Product modelini kaydetmek için import edildi
 
 dotenv.config();
 
