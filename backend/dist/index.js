@@ -10,9 +10,9 @@ import './models/User.js'; // User modelini kaydetmek için import edildi
 import './models/Product.js'; // Product modelini kaydetmek için import edildi
 dotenv.config();
 var app = express();
-var PORT = process.env.PORT || 5000;
+var PORT = 5002; // Port çakışmasını önlemek için 5002'ye geçildi
 app.use(express.json());
-app.use(cors({ origin: 'http://localhost:3000' })); // CORS middleware'i frontend adresine göre yapılandırıldı
+app.use(cors({ origin: 'http://localhost:3000' }));
 console.log('------------------------------------------');
 console.log('🚀 Backend Server Başlatılıyor...');
 console.log('------------------------------------------');
@@ -22,7 +22,7 @@ mongoose.connect(process.env.MONGO_URI)
     .then(function () {
     console.log('✅ MongoDB Bağlantısı Başarılı!');
     app.get('/', function (req, res) {
-        res.send('Backend API is running!');
+        res.send('Backend API v2 is running!');
     });
     app.use('/api/products', productRoutes);
     app.use('/api/orders', orderRoutes); // Order rotaları eklendi

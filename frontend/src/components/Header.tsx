@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useCartStore } from '../store/cartStore';
+import { useAuthStore } from '../store/authStore';
 import { useEffect, useState } from 'react'; // useState ve useEffect eklendi
 
 function ClientHeaderContent() {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPrice, setTotalPrice] = useState(0);
   const cartState = useCartStore(); // Tüm store state'ini al
+  const { isAuthenticated, user, logout } = useAuthStore();
 
   // Sadece istemci tarafında state'i güncelle
   useEffect(() => {
@@ -33,10 +35,34 @@ function ClientHeaderContent() {
               <span className="text-lg ml-2">({totalPrice.toFixed(2)} TL)</span>
             )}
           </Link>
-          {/* Admin Paneli Linki (geçici, daha sonra yetkilendirme ile kontrol edilebilir) */}
-          <Link href="/admin" className="text-lg hover:text-gray-300 transition-colors duration-200">
-            Admin
-          </Link>
+
+          {isAuthenticated ? (
+            <>
+              {user?.role === 'admin' && (
+                <Link href="/admin" className="text-lg hover:text-gray-300 transition-colors duration-200">
+                  Admin
+                </Link>
+              )}
+              <Link href="/profile" className="text-lg hover:text-gray-300 transition-colors duration-200">
+                Profil
+              </Link>
+              <button
+                onClick={() => logout()}
+                className="text-lg hover:text-gray-300 transition-colors duration-200"
+              >
+                Çıkış
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="text-lg hover:text-gray-300 transition-colors duration-200">
+                Giriş
+              </Link>
+              <Link href="/register" className="text-lg hover:text-gray-300 transition-colors duration-200">
+                Kayıt Ol
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </header>

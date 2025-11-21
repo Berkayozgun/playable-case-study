@@ -23,14 +23,12 @@ export const registerUser = async (req: Request, res: Response) => {
       return;
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
+    // Password hashing is handled in User model pre-save middleware
     const user = await User.create({
       name,
       email,
-      password: hashedPassword,
-      role: 'customer', // Varsayılan olarak müşteri rolü atanır
+      password,
+      role: 'customer',
     });
 
     if (user) {
@@ -59,9 +57,16 @@ export const loginUser = async (req: Request, res: Response) => {
   }
 
   try {
-    const user = await User.findOne({ email }).select('+password'); // password alanını dahil etmek için select eklendi
+    const user = await User.findOne({ email }).select('+password');
 
-    if (user && (await bcrypt.compare(password, user.password as string))) { // password'u string olarak varsayıyoruz
+    if (!user) {
+      res.status(401).json({ message: 'Geçersiz e-posta veya parola.' });
+      return;
+    }
+
+    const isMatch = await user.comparePassword(password);
+
+    if (isMatch) {
       res.status(200).json({
         _id: user._id,
         name: user.name,

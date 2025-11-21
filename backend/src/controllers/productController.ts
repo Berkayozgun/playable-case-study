@@ -3,8 +3,49 @@ import Product from '../models/Product.js';
 
 const getProducts = async (req: Request, res: Response) => {
   try {
-    const products = await Product.find({});
-    res.json(products);
+    const pageSize = 10;
+    const page = Number(req.query.pageNumber) || 1;
+
+    const keyword = req.query.keyword
+      ? {
+        name: {
+          $regex: req.query.keyword,
+          $options: 'i',
+        },
+      }
+      : {};
+
+    const category = req.query.category ? { category: req.query.category } : {};
+
+    // Fiyat Filtresi
+    const priceFilter: any = {};
+    if (req.query.minPrice) priceFilter.$gte = Number(req.query.minPrice);
+    if (req.query.maxPrice) priceFilter.$lte = Number(req.query.maxPrice);
+    const price = (req.query.minPrice || req.query.maxPrice) ? { price: priceFilter } : {};
+
+    // Puan Filtresi
+    const ratingFilter: any = {};
+    if (req.query.rating) ratingFilter.$gte = Number(req.query.rating);
+    const rating = req.query.rating ? { rating: ratingFilter } : {};
+
+    const count = await Product.countDocuments({ ...keyword, ...category, ...price, ...rating });
+
+    // Sıralama
+    let sort: any = { createdAt: -1 }; // Varsayılan: En yeni
+    if (req.query.sort) {
+      const sortParam = req.query.sort as string;
+      if (sortParam === 'price-asc') sort = { price: 1 };
+      else if (sortParam === 'price-desc') sort = { price: -1 };
+      else if (sortParam === 'rating') sort = { rating: -1 };
+      else if (sortParam === 'newest') sort = { createdAt: -1 };
+    }
+
+    const products = await Product.find({ ...keyword, ...category, ...price, ...rating })
+      .sort(sort)
+      .limit(pageSize)
+      .skip(pageSize * (page - 1));
+
+    res.json({ products, page, pages: Math.ceil(count / pageSize), total: count });
   } catch (error: unknown) {
     let message = 'Bilinmeyen bir hata oluştu.';
     if (error instanceof Error) {

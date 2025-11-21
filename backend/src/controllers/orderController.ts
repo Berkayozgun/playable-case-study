@@ -7,11 +7,14 @@ interface OrderItemPayload {
   quantity: number;
 }
 
-const createOrder = async (req: Request, res: Response) => {
-  const { orderItems, shippingAddress, totalPrice } = req.body;
+// Request tipini genişletmek için interface (authMiddleware ile eklenen user için)
+interface AuthenticatedRequest extends Request {
+  user?: any;
+}
 
-  // Geçici olarak bir admin kullanıcısı atayalım, daha sonra gerçek kullanıcı eklenecek
-  const userId = '69207589e47e01f3d1d75330'; // Örnek bir admin ID'si veya seed'den gelen admin ID'si
+const createOrder = async (req: AuthenticatedRequest, res: Response) => {
+  const { orderItems, shippingAddress, totalPrice } = req.body;
+  console.log('CREATE ORDER - Req User ID:', req.user?._id);
 
   if (orderItems && orderItems.length === 0) {
     res.status(400).json({ message: 'Sepet boş, sipariş oluşturulamaz.' });
@@ -42,7 +45,7 @@ const createOrder = async (req: Request, res: Response) => {
     );
 
     const order = new Order({
-      user: userId,
+      user: req.user._id, // Auth middleware'den gelen user ID
       items: itemsForOrder,
       shippingAddress,
       totalAmount: totalPrice,
@@ -61,10 +64,6 @@ const createOrder = async (req: Request, res: Response) => {
 };
 
 const getAllOrders = async (req: Request, res: Response) => {
-  // Geçici admin kontrolü (Gerçek uygulamada JWT veya session ile yapılır)
-  // req.user.isAdmin gibi bir kontrol burada olmalı
-  // Şimdilik herhangi bir kullanıcı erişebilir varsayıyoruz veya mock bir admin ID ile kontrol edebiliriz.
-
   try {
     const orders = await Order.find({}).populate('user', 'name email').populate('items.product', 'name imageUrl');
     res.json(orders);
@@ -78,4 +77,18 @@ const getAllOrders = async (req: Request, res: Response) => {
   }
 };
 
-export { createOrder, getAllOrders };
+const getMyOrders = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const orders = await Order.find({ user: req.user._id }).populate('items.product', 'name imageUrl');
+    res.json(orders);
+  } catch (error: unknown) {
+    let message = 'Siparişler çekilirken bir hata oluştu.';
+    if (error instanceof Error) {
+      message = error.message;
+    }
+    console.error('Kullanıcı siparişlerini çekme hatası:', error);
+    res.status(500).json({ message });
+  }
+};
+
+export { createOrder, getAllOrders, getMyOrders };

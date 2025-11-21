@@ -6,6 +6,8 @@ export interface IProduct extends Document {
     stock: number;
     category: string;
     imageUrl?: string;
+    rating: number;
+    numReviews: number;
     createdAt: Date;
     updatedAt: Date;
 }

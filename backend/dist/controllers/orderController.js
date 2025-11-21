@@ -37,19 +37,20 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 import Order from '../models/Order.js';
 import Product from '../models/Product.js'; // Ürün stoklarını güncellemek için
 var createOrder = function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
-    var _a, orderItems, shippingAddress, totalPrice, userId, itemsForOrder, order, createdOrder, error_1, message;
-    return __generator(this, function (_b) {
-        switch (_b.label) {
+    var _a, orderItems, shippingAddress, totalPrice, itemsForOrder, order, createdOrder, error_1, message;
+    var _b;
+    return __generator(this, function (_c) {
+        switch (_c.label) {
             case 0:
                 _a = req.body, orderItems = _a.orderItems, shippingAddress = _a.shippingAddress, totalPrice = _a.totalPrice;
-                userId = '69207589e47e01f3d1d75330';
+                console.log('CREATE ORDER - Req User ID:', (_b = req.user) === null || _b === void 0 ? void 0 : _b._id);
                 if (orderItems && orderItems.length === 0) {
                     res.status(400).json({ message: 'Sepet boş, sipariş oluşturulamaz.' });
                     return [2 /*return*/];
                 }
-                _b.label = 1;
+                _c.label = 1;
             case 1:
-                _b.trys.push([1, 4, , 5]);
+                _c.trys.push([1, 4, , 5]);
                 return [4 /*yield*/, Promise.all(orderItems.map(function (item) { return __awaiter(void 0, void 0, void 0, function () {
                         var product;
                         return __generator(this, function (_a) {
@@ -77,20 +78,20 @@ var createOrder = function (req, res) { return __awaiter(void 0, void 0, void 0,
                         });
                     }); }))];
             case 2:
-                itemsForOrder = _b.sent();
+                itemsForOrder = _c.sent();
                 order = new Order({
-                    user: userId,
+                    user: req.user._id, // Auth middleware'den gelen user ID
                     items: itemsForOrder,
                     shippingAddress: shippingAddress,
                     totalAmount: totalPrice,
                 });
                 return [4 /*yield*/, order.save()];
             case 3:
-                createdOrder = _b.sent();
+                createdOrder = _c.sent();
                 res.status(201).json(createdOrder);
                 return [3 /*break*/, 5];
             case 4:
-                error_1 = _b.sent();
+                error_1 = _c.sent();
                 message = 'Sipariş oluşturulurken bir hata oluştu.';
                 if (error_1 instanceof Error) {
                     message = error_1.message;
@@ -126,5 +127,29 @@ var getAllOrders = function (req, res) { return __awaiter(void 0, void 0, void 0
         }
     });
 }); };
-export { createOrder, getAllOrders };
+var getMyOrders = function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
+    var orders, error_3, message;
+    return __generator(this, function (_a) {
+        switch (_a.label) {
+            case 0:
+                _a.trys.push([0, 2, , 3]);
+                return [4 /*yield*/, Order.find({ user: req.user._id }).populate('items.product', 'name imageUrl')];
+            case 1:
+                orders = _a.sent();
+                res.json(orders);
+                return [3 /*break*/, 3];
+            case 2:
+                error_3 = _a.sent();
+                message = 'Siparişler çekilirken bir hata oluştu.';
+                if (error_3 instanceof Error) {
+                    message = error_3.message;
+                }
+                console.error('Kullanıcı siparişlerini çekme hatası:', error_3);
+                res.status(500).json({ message: message });
+                return [3 /*break*/, 3];
+            case 3: return [2 /*return*/];
+        }
+    });
+}); };
+export { createOrder, getAllOrders, getMyOrders };
 //# sourceMappingURL=orderController.js.map

@@ -1,5 +1,9 @@
 import { Request, Response } from 'express';
-declare const createOrder: (req: Request, res: Response) => Promise<void>;
+interface AuthenticatedRequest extends Request {
+    user?: any;
+}
+declare const createOrder: (req: AuthenticatedRequest, res: Response) => Promise<void>;
 declare const getAllOrders: (req: Request, res: Response) => Promise<void>;
-export { createOrder, getAllOrders };
+declare const getMyOrders: (req: AuthenticatedRequest, res: Response) => Promise<void>;
+export { createOrder, getAllOrders, getMyOrders };
 //# sourceMappingURL=orderController.d.ts.map

@@ -7,6 +7,8 @@ export interface IProduct extends Document {
     stock: number;
     category: string;
     imageUrl?: string;
+    rating: number;
+    numReviews: number;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -19,6 +21,8 @@ const ProductSchema: Schema = new Schema(
         stock: { type: Number, required: true, min: 0 },
         category: { type: String, required: true, trim: true },
         imageUrl: { type: String, trim: true },
+        rating: { type: Number, required: true, default: 0 },
+        numReviews: { type: Number, required: true, default: 0 },
     },
     { timestamps: true }
 );
