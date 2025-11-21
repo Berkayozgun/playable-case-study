@@ -86,5 +86,106 @@ var getProductById = function (req, res) { return __awaiter(void 0, void 0, void
         }
     });
 }); };
-export { getProducts, getProductById };
+var createProduct = function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
+    var _a, name, description, price, stock, category, imageUrl, product, createdProduct, error_3, message;
+    return __generator(this, function (_b) {
+        switch (_b.label) {
+            case 0:
+                _b.trys.push([0, 2, , 3]);
+                _a = req.body, name = _a.name, description = _a.description, price = _a.price, stock = _a.stock, category = _a.category, imageUrl = _a.imageUrl;
+                product = new Product({
+                    name: name,
+                    description: description,
+                    price: price,
+                    stock: stock,
+                    category: category,
+                    imageUrl: imageUrl,
+                });
+                return [4 /*yield*/, product.save()];
+            case 1:
+                createdProduct = _b.sent();
+                res.status(201).json(createdProduct);
+                return [3 /*break*/, 3];
+            case 2:
+                error_3 = _b.sent();
+                message = 'Bilinmeyen bir hata oluştu.';
+                if (error_3 instanceof Error) {
+                    message = error_3.message;
+                }
+                res.status(500).json({ message: "\u00DCr\u00FCn olu\u015Fturulurken hata olu\u015Ftu: ".concat(message) });
+                return [3 /*break*/, 3];
+            case 3: return [2 /*return*/];
+        }
+    });
+}); };
+var updateProduct = function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
+    var _a, name, description, price, stock, category, imageUrl, product, updatedProduct, error_4, message;
+    return __generator(this, function (_b) {
+        switch (_b.label) {
+            case 0:
+                _b.trys.push([0, 5, , 6]);
+                _a = req.body, name = _a.name, description = _a.description, price = _a.price, stock = _a.stock, category = _a.category, imageUrl = _a.imageUrl;
+                return [4 /*yield*/, Product.findById(req.params.id)];
+            case 1:
+                product = _b.sent();
+                if (!product) return [3 /*break*/, 3];
+                product.name = name || product.name;
+                product.description = description || product.description;
+                product.price = price || product.price;
+                product.stock = stock !== undefined ? stock : product.stock;
+                product.category = category || product.category;
+                product.imageUrl = imageUrl || product.imageUrl;
+                return [4 /*yield*/, product.save()];
+            case 2:
+                updatedProduct = _b.sent();
+                res.json(updatedProduct);
+                return [3 /*break*/, 4];
+            case 3:
+                res.status(404).json({ message: 'Ürün bulunamadı' });
+                _b.label = 4;
+            case 4: return [3 /*break*/, 6];
+            case 5:
+                error_4 = _b.sent();
+                message = 'Bilinmeyen bir hata oluştu.';
+                if (error_4 instanceof Error) {
+                    message = error_4.message;
+                }
+                res.status(500).json({ message: "\u00DCr\u00FCn g\u00FCncellenirken hata olu\u015Ftu: ".concat(message) });
+                return [3 /*break*/, 6];
+            case 6: return [2 /*return*/];
+        }
+    });
+}); };
+var deleteProduct = function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
+    var product, error_5, message;
+    return __generator(this, function (_a) {
+        switch (_a.label) {
+            case 0:
+                _a.trys.push([0, 5, , 6]);
+                return [4 /*yield*/, Product.findById(req.params.id)];
+            case 1:
+                product = _a.sent();
+                if (!product) return [3 /*break*/, 3];
+                return [4 /*yield*/, product.deleteOne()];
+            case 2:
+                _a.sent();
+                res.json({ message: 'Ürün kaldırıldı' });
+                return [3 /*break*/, 4];
+            case 3:
+                res.status(404).json({ message: 'Ürün bulunamadı' });
+                _a.label = 4;
+            case 4: return [3 /*break*/, 6];
+            case 5:
+                error_5 = _a.sent();
+                message = 'Bilinmeyen bir hata oluştu.';
+                if (error_5 instanceof Error) {
+                    message = error_5.message;
+                }
+                res.status(500).json({ message: "\u00DCr\u00FCn silinirken hata olu\u015Ftu: ".concat(message) });
+                return [3 /*break*/, 6];
+            case 6: return [2 /*return*/];
+        }
+    });
+}); };
+export { getProducts, getProductById, createProduct, updateProduct, deleteProduct };
 //# sourceMappingURL=productController.js.map

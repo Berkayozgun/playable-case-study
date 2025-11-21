@@ -74,6 +74,13 @@ export default function AdminOrdersPage() {
       <div className="max-w-7xl mx-auto bg-white dark:bg-zinc-900 shadow-lg rounded-lg overflow-hidden">
         <h1 className="text-3xl font-bold p-6 border-b border-gray-200 dark:border-gray-700 text-gray-900 dark:text-zinc-50">Admin Paneli - Tüm Siparişler</h1>
 
+        <div className="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-start gap-4">
+          <Link href="/admin/products" className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">
+            Ürün Yönetimi
+          </Link>
+          {/* Diğer admin navigasyon linkleri buraya eklenebilir */}
+        </div>
+
         <AdminDashboard /> {/* Dashboard komponenti buraya eklendi */}
 
         {orders.length === 0 ? (
