@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from "next/link";
 import Image from "next/image";
+import AdminDashboard from '../../components/AdminDashboard'; // AdminDashboard import edildi
 
 interface OrderItem {
   product: { _id: string; name: string; imageUrl: string };
@@ -72,6 +73,8 @@ export default function AdminOrdersPage() {
     <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
       <div className="max-w-7xl mx-auto bg-white dark:bg-zinc-900 shadow-lg rounded-lg overflow-hidden">
         <h1 className="text-3xl font-bold p-6 border-b border-gray-200 dark:border-gray-700 text-gray-900 dark:text-zinc-50">Admin Paneli - Tüm Siparişler</h1>
+
+        <AdminDashboard /> {/* Dashboard komponenti buraya eklendi */}
 
         {orders.length === 0 ? (
           <div className="p-6 text-center text-gray-700 dark:text-gray-300">
