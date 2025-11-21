@@ -14,7 +14,7 @@ function ClientCartContent() {
   const [shippingAddress, setShippingAddress] = useState({
     street: '',
     city: '',
-        postalCode: '',
+    postalCode: '',
     country: '',
   });
   const [loading, setLoading] = useState(false);
@@ -50,15 +50,16 @@ function ClientCartContent() {
         quantity: item.quantity,
       }));
 
-      const res = await fetch('http://localhost:5000/api/orders', {
+      const res = await fetch('http://localhost:5002/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
           orderItems,
           shippingAddress,
-          totalPrice,
+          totalPrice: totalPrice * 1.18 + 29.90, // Include tax and shipping
         }),
       });
 
@@ -98,11 +99,11 @@ function ClientCartContent() {
           {items.map((item) => (
             <div key={item._id} className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 py-4 last:border-b-0">
               <div className="flex items-center">
-                <Image 
-                  src={item.imageUrl || '/placeholder.jpg'} 
-                  alt={item.name} 
-                  width={80} 
-                  height={80} 
+                <Image
+                  src={item.imageUrl || '/placeholder.jpg'}
+                  alt={item.name}
+                  width={80}
+                  height={80}
                   className="w-20 h-20 object-cover rounded-md mr-4"
                 />
                 <div>
@@ -139,8 +140,28 @@ function ClientCartContent() {
           ))}
         </div>
         <div className="p-6 border-t border-gray-200 dark:border-gray-700">
-          <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-zinc-50">Toplam: {totalPrice.toFixed(2)} TL</h2>
-          
+          {/* Price Breakdown */}
+          <div className="space-y-2 mb-4">
+            <div className="flex justify-between text-gray-700 dark:text-gray-300">
+              <span>Ara Toplam:</span>
+              <span>{totalPrice.toFixed(2)} TL</span>
+            </div>
+            <div className="flex justify-between text-gray-700 dark:text-gray-300">
+              <span>KDV (%18):</span>
+              <span>{(totalPrice * 0.18).toFixed(2)} TL</span>
+            </div>
+            <div className="flex justify-between text-gray-700 dark:text-gray-300">
+              <span>Kargo:</span>
+              <span>29.90 TL</span>
+            </div>
+            <div className="border-t border-gray-300 dark:border-gray-600 pt-2 mt-2">
+              <div className="flex justify-between text-xl font-bold text-gray-900 dark:text-zinc-50">
+                <span>Genel Toplam:</span>
+                <span>{(totalPrice * 1.18 + 29.90).toFixed(2)} TL</span>
+              </div>
+            </div>
+          </div>
+
           {/* Adres Formu */}
           <div className="mb-6">
             <h3 className="text-xl font-semibold mb-3 text-gray-900 dark:text-zinc-50">Kargo Adresi</h3>
