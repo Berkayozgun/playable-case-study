@@ -4,11 +4,23 @@ import { useCartStore } from '../../store/cartStore';
 import Link from "next/link";
 import Image from "next/image"; // Image eklendi
 import { useEffect, useState } from 'react'; // useState ve useEffect eklendi
+import { useRouter } from 'next/navigation'; // useRouter eklendi
 
 function ClientCartContent() {
   const [items, setItems] = useState<any[]>([]);
   const [totalPrice, setTotalPrice] = useState(0);
   const cartState = useCartStore(); // Tüm store state'ini al
+
+  const [shippingAddress, setShippingAddress] = useState({
+    street: '',
+    city: '',
+        postalCode: '',
+    country: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const router = useRouter();
 
   const addToCart = cartState.addToCart;
   const removeFromCart = cartState.removeFromCart;
@@ -19,6 +31,56 @@ function ClientCartContent() {
     setItems(cartState.items);
     setTotalPrice(cartState.totalPrice);
   }, [cartState.items, cartState.totalPrice]); // Bağımlılık dizisi eklendi
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setShippingAddress((prevAddress) => ({
+      ...prevAddress,
+      [name]: value,
+    }));
+  };
+
+  const placeOrderHandler = async () => {
+    setError('');
+    if (!shippingAddress.street || !shippingAddress.city || !shippingAddress.postalCode || !shippingAddress.country) {
+      setError('Lütfen tüm adres bilgilerini doldurun.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const orderItems = items.map((item) => ({
+        productId: item._id,
+        quantity: item.quantity,
+      }));
+
+      const res = await fetch('http://localhost:5000/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          orderItems,
+          shippingAddress,
+          totalPrice,
+        }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Sipariş oluşturulamadı.');
+      }
+
+      const data = await res.json();
+      console.log('Sipariş başarıyla oluşturuldu:', data);
+      clearCart();
+      router.push('/'); // Sipariş sonrası ana sayfaya yönlendir
+    } catch (err: any) {
+      setError(err.message || 'Sipariş oluşturulurken bir hata oluştu.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (items.length === 0) {
     return (
@@ -68,7 +130,6 @@ function ClientCartContent() {
                 </button>
                 <button
                   onClick={() => {
-                    // Ürünü tamamen kaldırmak için quantity kadar removeFromCart çağır
                     for (let i = 0; i < item.quantity; i++) {
                       removeFromCart(item._id);
                     }
@@ -81,14 +142,88 @@ function ClientCartContent() {
             </div>
           ))}
         </div>
-        <div className="p-6 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-zinc-50">Toplam: {totalPrice.toFixed(2)} TL</h2>
-          <button
-            onClick={clearCart}
-            className="bg-gray-400 text-white py-2 px-4 rounded-md hover:bg-gray-500 transition-colors duration-200"
-          >
-            Sepeti Temizle
-          </button>
+        <div className="p-6 border-t border-gray-200 dark:border-gray-700">
+          <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-zinc-50">Toplam: {totalPrice.toFixed(2)} TL</h2>
+          
+          {/* Adres Formu */}
+          <div className="mb-6">
+            <h3 className="text-xl font-semibold mb-3 text-gray-900 dark:text-zinc-50">Kargo Adresi</h3>
+            {error && <p className="text-red-500 mb-3">{error}</p>}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="street" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Cadde/Sokak
+                </label>
+                <input
+                  type="text"
+                  id="street"
+                  name="street"
+                  value={shippingAddress.street}
+                  onChange={handleInputChange}
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-50"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="city" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Şehir
+                </label>
+                <input
+                  type="text"
+                  id="city"
+                  name="city"
+                  value={shippingAddress.city}
+                  onChange={handleInputChange}
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-50"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="postalCode" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Posta Kodu
+                </label>
+                <input
+                  type="text"
+                  id="postalCode"
+                  name="postalCode"
+                  value={shippingAddress.postalCode}
+                  onChange={handleInputChange}
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-50"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="country" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Ülke
+                </label>
+                <input
+                  type="text"
+                  id="country"
+                  name="country"
+                  value={shippingAddress.country}
+                  onChange={handleInputChange}
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-zinc-700 dark:border-zinc-600 dark:text-zinc-50"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-between items-center mt-6">
+            <button
+              onClick={clearCart}
+              className="bg-gray-400 text-white py-2 px-4 rounded-md hover:bg-gray-500 transition-colors duration-200"
+            >
+              Sepeti Temizle
+            </button>
+            <button
+              onClick={placeOrderHandler}
+              disabled={loading}
+              className={`bg-indigo-600 text-white py-2 px-6 rounded-md hover:bg-indigo-700 transition-colors duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              {loading ? 'Sipariş Oluşturuluyor...' : 'Siparişi Onayla'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

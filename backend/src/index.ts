@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import cors from 'cors'; // cors eklendi
 import productRoutes from './routes/productRoutes.js';
+import orderRoutes from './routes/orderRoutes.js'; // orderRoutes eklendi
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ mongoose.connect(process.env.MONGO_URI as string)
     });
     
     app.use('/api/products', productRoutes);
+    app.use('/api/orders', orderRoutes); // Order rotaları eklendi
 
     app.listen(PORT, () => {
       console.log(`✅ Sunucu http://localhost:${PORT} adresinde çalışıyor`);

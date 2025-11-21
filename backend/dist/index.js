@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import cors from 'cors'; // cors eklendi
 import productRoutes from './routes/productRoutes.js';
+import orderRoutes from './routes/orderRoutes.js'; // orderRoutes eklendi
 dotenv.config();
 var app = express();
 var PORT = process.env.PORT || 5000;
@@ -20,6 +21,7 @@ mongoose.connect(process.env.MONGO_URI)
         res.send('Backend API is running!');
     });
     app.use('/api/products', productRoutes);
+    app.use('/api/orders', orderRoutes); // Order rotaları eklendi
     app.listen(PORT, function () {
         console.log("\u2705 Sunucu http://localhost:".concat(PORT, " adresinde \u00E7al\u0131\u015F\u0131yor"));
         console.log('------------------------------------------');
