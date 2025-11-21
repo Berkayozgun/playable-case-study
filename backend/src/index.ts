@@ -7,6 +7,7 @@ import orderRoutes from './routes/orderRoutes.js'; // orderRoutes eklendi
 import adminRoutes from './routes/adminRoutes.js'; // adminRoutes eklendi
 import authRoutes from './routes/authRoutes.js'; // authRoutes eklendi
 import dashboardRoutes from './routes/dashboardRoutes.js'; // dashboardRoutes eklendi
+import reviewRoutes from './routes/reviewRoutes.js'; // reviewRoutes eklendi
 import './models/User.js'; // User modelini kaydetmek için import edildi
 import './models/Product.js'; // Product modelini kaydetmek için import edildi
 
@@ -36,6 +37,7 @@ mongoose.connect(process.env.MONGO_URI as string)
     app.use('/api/admin', adminRoutes); // Admin routes eklendi
     app.use('/api/auth', authRoutes); // Auth routes eklendi
     app.use('/api/dashboard', dashboardRoutes); // Dashboard routes eklendi
+    app.use('/api/reviews', reviewRoutes); // Review routes eklendi
 
     app.listen(PORT, () => {
       console.log(`✅ Sunucu http://localhost:${PORT} adresinde çalışıyor`);
