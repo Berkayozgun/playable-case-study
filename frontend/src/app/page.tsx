@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Product } from '../types';
+import ProductList from '../components/ProductList';
 
 async function getProducts(): Promise<Product[]> {
-  const res = await fetch('http://localhost:5000/api/products'); // Backend API adresinizi buraya yazın
+  // fetch isteğini 1 saat (3600 saniye) boyunca önbelleğe al
+  const res = await fetch('http://localhost:5000/api/products', { next: { revalidate: 3600 } });
   if (!res.ok) {
     throw new Error('Failed to fetch products');
   }
@@ -18,19 +20,7 @@ export default async function Home() {
         <h1 className="text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50 mb-8">
           Ürünler
         </h1>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <Link key={product._id} href={`/products/${product._id}`}>
-              <div className="border p-4 rounded-lg shadow-lg cursor-pointer hover:shadow-xl transition-shadow duration-200">
-                <img src={product.imageUrl} alt={product.name} className="w-full h-48 object-cover mb-4 rounded" />
-                <h2 className="text-xl font-semibold">{product.name}</h2>
-                <p className="text-gray-600 dark:text-gray-400">{product.description}</p>
-                <p className="text-lg font-bold mt-2">{product.price} TL</p>
-                <p className="text-sm text-gray-500">Stok: {product.stock}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <ProductList products={products} />
       </main>
     </div>
   );

@@ -1,4 +1,5 @@
 import { Product } from '../../types';
+import Image from "next/image"; // Image eklendi
 
 interface ProductDetailPageProps {
   params: Promise<{ id: string }> | { id: string }; // params bir Promise olabilir
@@ -56,7 +57,14 @@ export default async function ProductDetailPage({ params: rawParams }: ProductDe
     <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
       <div className="max-w-4xl mx-auto bg-white dark:bg-zinc-900 shadow-lg rounded-lg overflow-hidden flex flex-col md:flex-row">
         <div className="md:flex-shrink-0">
-          <img className="h-full w-full object-cover md:w-80" src={product.imageUrl} alt={product.name} />
+          {/* Image komponenti kullanıldı */}
+          <Image
+            src={product.imageUrl || '/placeholder.jpg'}
+            alt={product.name}
+            width={320} // md:w-80 -> 320px
+            height={480} // Örnek bir yükseklik, ihtiyaca göre ayarlayın
+            className="h-full w-full object-cover md:w-80"
+          />
         </div>
         <div className="p-8 flex flex-col justify-between">
           <div>

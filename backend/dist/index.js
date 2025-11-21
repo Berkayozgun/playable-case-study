@@ -1,11 +1,13 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import cors from 'cors'; // cors eklendi
 import productRoutes from './routes/productRoutes.js';
 dotenv.config();
 var app = express();
 var PORT = process.env.PORT || 5000;
 app.use(express.json());
+app.use(cors({ origin: 'http://localhost:3000' })); // CORS middleware'i frontend adresine göre yapılandırıldı
 console.log('------------------------------------------');
 console.log('🚀 Backend Server Başlatılıyor...');
 console.log('------------------------------------------');
