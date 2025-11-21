@@ -1,0 +1,32 @@
+import express from 'express';
+import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import productRoutes from './routes/productRoutes.js';
+dotenv.config();
+var app = express();
+var PORT = process.env.PORT || 5000;
+app.use(express.json());
+console.log('------------------------------------------');
+console.log('🚀 Backend Server Başlatılıyor...');
+console.log('------------------------------------------');
+// MONGO_URI'yi güvenlik nedeniyle artık doğrudan loglamıyorum, başarılı bağlantıda bilgi verilecektir.
+// MongoDB bağlantısı
+mongoose.connect(process.env.MONGO_URI)
+    .then(function () {
+    console.log('✅ MongoDB Bağlantısı Başarılı!');
+    app.get('/', function (req, res) {
+        res.send('Backend API is running!');
+    });
+    app.use('/api/products', productRoutes);
+    app.listen(PORT, function () {
+        console.log("\u2705 Sunucu http://localhost:".concat(PORT, " adresinde \u00E7al\u0131\u015F\u0131yor"));
+        console.log('------------------------------------------');
+    });
+})
+    .catch(function (err) {
+    console.error('❌ MongoDB Bağlantı Hatası:');
+    console.error(err.message || err);
+    console.log('------------------------------------------');
+    process.exit(1);
+});
+//# sourceMappingURL=index.js.map
