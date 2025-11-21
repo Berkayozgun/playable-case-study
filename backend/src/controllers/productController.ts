@@ -148,4 +148,58 @@ const deleteProduct = async (req: Request, res: Response) => {
   }
 };
 
-export { getProducts, getProductById, createProduct, updateProduct, deleteProduct };
+// Bulk update products (activate/deactivate)
+const bulkUpdateProducts = async (req: Request, res: Response) => {
+  try {
+    const { productIds, updates } = req.body;
+
+    if (!productIds || !Array.isArray(productIds) || productIds.length === 0) {
+      res.status(400).json({ message: 'Ürün ID\'leri gerekli' });
+      return;
+    }
+
+    const result = await Product.updateMany(
+      { _id: { $in: productIds } },
+      { $set: updates }
+    );
+
+    res.json({
+      message: `${result.modifiedCount} ürün güncellendi`,
+      modifiedCount: result.modifiedCount
+    });
+  } catch (error: unknown) {
+    let message = 'Bilinmeyen bir hata oluştu.';
+    if (error instanceof Error) {
+      message = error.message;
+    }
+    res.status(500).json({ message: `Toplu güncelleme hatası: ${message}` });
+  }
+};
+
+// Bulk delete products
+const bulkDeleteProducts = async (req: Request, res: Response) => {
+  try {
+    const { productIds } = req.body;
+
+    if (!productIds || !Array.isArray(productIds) || productIds.length === 0) {
+      res.status(400).json({ message: 'Ürün ID\'leri gerekli' });
+      return;
+    }
+
+    const result = await Product.deleteMany({ _id: { $in: productIds } });
+
+    res.json({
+      message: `${result.deletedCount} ürün silindi`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error: unknown) {
+    let message = 'Bilinmeyen bir hata oluştu.';
+    if (error instanceof Error) {
+      message = error.message;
+    }
+    res.status(500).json({ message: `Toplu silme hatası: ${message}` });
+  }
+};
+
+export { getProducts, getProductById, createProduct, updateProduct, deleteProduct, bulkUpdateProducts, bulkDeleteProducts };
+

@@ -1,7 +1,6 @@
-```javascript
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Product } from '../../../types';
 import ImageGallery from '../../../components/ImageGallery';
 import ProductReviews from '../../../components/ProductReviews';
@@ -53,11 +52,10 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                                     {[...Array(5)].map((_, i) => (
                                         <span
                                             key={i}
-                                            className={`text - xl ${
-    i < Math.round(product.rating!)
-    ? 'text-yellow-400'
-    : 'text-gray-300 dark:text-gray-600'
-} `}
+                                            className={`text-xl ${i < Math.round(product.rating!)
+                                                    ? 'text-yellow-400'
+                                                    : 'text-gray-300 dark:text-gray-600'
+                                                }`}
                                         >
                                             ★
                                         </span>
@@ -99,13 +97,12 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                                 <div className="flex justify-between">
                                     <span className="text-gray-600 dark:text-gray-400">Stok Durumu:</span>
                                     <span
-                                        className={`font - medium ${
-    product.stock > 0
-    ? 'text-green-600 dark:text-green-400'
-    : 'text-red-600 dark:text-red-400'
-} `}
+                                        className={`font-medium ${product.stock > 0
+                                                ? 'text-green-600 dark:text-green-400'
+                                                : 'text-red-600 dark:text-red-400'
+                                            }`}
                                     >
-                                        {product.stock > 0 ? `${ product.stock } adet mevcut` : 'Stokta yok'}
+                                        {product.stock > 0 ? `${product.stock} adet mevcut` : 'Stokta yok'}
                                     </span>
                                 </div>
                             </div>
@@ -154,4 +151,3 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
         </div>
     );
 }
-```

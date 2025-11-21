@@ -13,12 +13,12 @@ interface AdminProductListProps {
 export default function AdminProductList({ onEdit, onAdd, refreshTrigger }: AdminProductListProps) {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
+    const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
 
     const fetchProducts = async () => {
         try {
             setLoading(true);
             const data = await getAllProductsAdmin();
-            // Handle both array and paginated response
             setProducts(Array.isArray(data) ? data : data.products || []);
         } catch (error) {
             console.error('Error fetching products:', error);
@@ -43,6 +43,71 @@ export default function AdminProductList({ onEdit, onAdd, refreshTrigger }: Admi
         }
     };
 
+    const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.checked) {
+            setSelectedProducts(products.map(p => p._id));
+        } else {
+            setSelectedProducts([]);
+        }
+    };
+
+    const handleSelectProduct = (id: string) => {
+        setSelectedProducts(prev =>
+            prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]
+        );
+    };
+
+    const handleBulkAction = async (action: 'activate' | 'deactivate' | 'delete') => {
+        if (selectedProducts.length === 0) {
+            alert('Lütfen en az bir ürün seçin');
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Oturum süreniz dolmuş');
+            return;
+        }
+
+        try {
+            if (action === 'delete') {
+                if (!confirm(`${selectedProducts.length} ürünü silmek istediğinizden emin misiniz?`)) return;
+
+                const res = await fetch('http://localhost:5002/api/admin/products/bulk-delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ productIds: selectedProducts })
+                });
+
+                if (!res.ok) throw new Error('Toplu silme başarısız');
+                alert('Ürünler başarıyla silindi');
+            } else {
+                const updates = { stock: action === 'activate' ? 10 : 0 };
+
+                const res = await fetch('http://localhost:5002/api/admin/products/bulk-update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ productIds: selectedProducts, updates })
+                });
+
+                if (!res.ok) throw new Error('Toplu güncelleme başarısız');
+                alert(`Ürünler ${action === 'activate' ? 'aktif' : 'pasif'} edildi`);
+            }
+
+            setSelectedProducts([]);
+            fetchProducts();
+        } catch (error) {
+            console.error('Bulk action error:', error);
+            alert('İşlem sırasında hata oluştu');
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex justify-center items-center h-64">
@@ -63,10 +128,47 @@ export default function AdminProductList({ onEdit, onAdd, refreshTrigger }: Admi
                 </button>
             </div>
 
+            {/* Bulk Actions */}
+            {selectedProducts.length > 0 && (
+                <div className="mb-4 p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg flex items-center justify-between">
+                    <span className="text-sm text-gray-700 dark:text-gray-300">
+                        {selectedProducts.length} ürün seçildi
+                    </span>
+                    <div className="space-x-2">
+                        <button
+                            onClick={() => handleBulkAction('activate')}
+                            className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700"
+                        >
+                            Aktif Et
+                        </button>
+                        <button
+                            onClick={() => handleBulkAction('deactivate')}
+                            className="bg-yellow-600 text-white px-3 py-1 rounded text-sm hover:bg-yellow-700"
+                        >
+                            Pasif Et
+                        </button>
+                        <button
+                            onClick={() => handleBulkAction('delete')}
+                            className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700"
+                        >
+                            Sil
+                        </button>
+                    </div>
+                </div>
+            )}
+
             <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
                     <thead className="bg-gray-50 dark:bg-zinc-800">
                         <tr>
+                            <th className="px-6 py-3 text-left">
+                                <input
+                                    type="checkbox"
+                                    checked={selectedProducts.length === products.length && products.length > 0}
+                                    onChange={handleSelectAll}
+                                    className="rounded border-gray-300"
+                                />
+                            </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                                 Ürün
                             </th>
@@ -86,7 +188,15 @@ export default function AdminProductList({ onEdit, onAdd, refreshTrigger }: Admi
                     </thead>
                     <tbody className="bg-white dark:bg-zinc-900 divide-y divide-gray-200 dark:divide-zinc-700">
                         {products.map((product) => (
-                            <tr key={product._id}>
+                            <tr key={product._id} className={selectedProducts.includes(product._id) ? 'bg-indigo-50 dark:bg-indigo-900/10' : ''}>
+                                <td className="px-6 py-4">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedProducts.includes(product._id)}
+                                        onChange={() => handleSelectProduct(product._id)}
+                                        className="rounded border-gray-300"
+                                    />
+                                </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="text-sm font-medium text-gray-900 dark:text-zinc-50">{product.name}</div>
                                     <div className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">{product.description}</div>
@@ -97,8 +207,10 @@ export default function AdminProductList({ onEdit, onAdd, refreshTrigger }: Admi
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-zinc-50">
                                     {product.price} TL
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                    {product.stock}
+                                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                    <span className={`${product.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                        {product.stock}
+                                    </span>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                     <button
