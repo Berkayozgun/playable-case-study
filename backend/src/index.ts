@@ -18,7 +18,7 @@ const app = express();
 const PORT = process.env.PORT || 5002; // Port çakışmasını önlemek için 5002'ye geçildi
 
 app.use(express.json());
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }));
+app.use(cors({ origin: (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '') }));
 
 console.log('------------------------------------------');
 console.log('🚀 Backend Server Başlatılıyor...');
