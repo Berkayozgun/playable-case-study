@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5002/api/products';
+const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002';
 
 export interface ProductParams {
     keyword?: string;
@@ -20,7 +20,7 @@ export const getProducts = async (params: ProductParams = {}) => {
     if (params.sort) searchParams.append('sort', params.sort);
     if (params.pageNumber) searchParams.append('pageNumber', params.pageNumber.toString());
 
-    const res = await fetch(`${API_URL}?${searchParams.toString()}`, {
+    const res = await fetch(`${BASE_URL}/api/products?${searchParams.toString()}`, {
         cache: 'no-store' // Dinamik veri olduğu için cache kapatıldı
     });
 
@@ -32,7 +32,7 @@ export const getProducts = async (params: ProductParams = {}) => {
 };
 
 export const getProductById = async (id: string) => {
-    const res = await fetch(`${API_URL}/${id}`);
+    const res = await fetch(`${BASE_URL}/api/products/${id}`);
     if (!res.ok) {
         throw new Error('Ürün bulunamadı');
     }
