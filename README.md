@@ -302,8 +302,8 @@ Bu proje MIT lisansı altında lisanslanmıştır.
 ## 👨‍💻 Geliştirici
 
 **Berkay Özgün**
-- [GitHub Profiliniz](https://github.com/Berkayozgun)
-- [LinkedIn Profiliniz](https://www.linkedin.com/in/berkayozgun/) # LinkedIn profilinizi buraya ekleyebilirsiniz
+- [GitHub](https://github.com/Berkayozgun)
+- [LinkedIn](https://www.linkedin.com/in/berkayozgun/) 
 
 ---
 
