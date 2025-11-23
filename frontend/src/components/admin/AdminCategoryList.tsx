@@ -22,7 +22,8 @@ export default function AdminCategoryList() {
 
     const fetchCategories = async () => {
         try {
-            const res = await fetch('http://localhost:5002/api/categories');
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+            const res = await fetch(`${BASE_URL}/api/categories`);
             if (res.ok) {
                 const data = await res.json();
                 setCategories(data);
@@ -40,9 +41,10 @@ export default function AdminCategoryList() {
         if (!token) return;
 
         try {
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
             const url = editingCategory
-                ? `http://localhost:5002/api/categories/${editingCategory._id}`
-                : 'http://localhost:5002/api/categories';
+                ? `${BASE_URL}/api/categories/${editingCategory._id}`
+                : `${BASE_URL}/api/categories`;
 
             const method = editingCategory ? 'PUT' : 'POST';
 
@@ -74,7 +76,8 @@ export default function AdminCategoryList() {
         if (!token) return;
 
         try {
-            const res = await fetch(`http://localhost:5002/api/categories/${id}`, {
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+            const res = await fetch(`${BASE_URL}/api/categories/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

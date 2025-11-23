@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5002/api';
+const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
 
 // Get auth token from localStorage
 const getAuthHeader = () => {
@@ -11,7 +11,7 @@ const getAuthHeader = () => {
 
 // Dashboard Statistics
 export const getDashboardStats = async () => {
-    const res = await fetch(`${API_URL}/dashboard/stats`, {
+    const res = await fetch(`${BASE_URL}/api/dashboard/stats`, {
         headers: getAuthHeader(),
         cache: 'no-store'
     });
@@ -21,7 +21,7 @@ export const getDashboardStats = async () => {
 
 // Product Management
 export const getAllProductsAdmin = async () => {
-    const res = await fetch(`${API_URL}/products?showOutOfStock=true`, {
+    const res = await fetch(`${BASE_URL}/api/products?showOutOfStock=true`, {
         headers: getAuthHeader(),
         cache: 'no-store'
     });
@@ -30,7 +30,7 @@ export const getAllProductsAdmin = async () => {
 };
 
 export const createProduct = async (productData: any) => {
-    const res = await fetch(`${API_URL}/products`, {
+    const res = await fetch(`${BASE_URL}/api/products`, {
         method: 'POST',
         headers: getAuthHeader(),
         body: JSON.stringify(productData)
@@ -40,7 +40,7 @@ export const createProduct = async (productData: any) => {
 };
 
 export const updateProduct = async (id: string, productData: any) => {
-    const res = await fetch(`${API_URL}/products/${id}`, {
+    const res = await fetch(`${BASE_URL}/api/products/${id}`, {
         method: 'PUT',
         headers: getAuthHeader(),
         body: JSON.stringify(productData)
@@ -50,7 +50,7 @@ export const updateProduct = async (id: string, productData: any) => {
 };
 
 export const deleteProduct = async (id: string) => {
-    const res = await fetch(`${API_URL}/products/${id}`, {
+    const res = await fetch(`${BASE_URL}/api/products/${id}`, {
         method: 'DELETE',
         headers: getAuthHeader()
     });
@@ -60,7 +60,7 @@ export const deleteProduct = async (id: string) => {
 
 // Order Management
 export const getAllOrders = async () => {
-    const res = await fetch(`${API_URL}/orders`, {
+    const res = await fetch(`${BASE_URL}/api/orders`, {
         headers: getAuthHeader(),
         cache: 'no-store'
     });

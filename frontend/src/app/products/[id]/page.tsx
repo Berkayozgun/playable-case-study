@@ -5,9 +5,11 @@ interface ProductDetailPageProps {
   params: Promise<{ id: string }> | { id: string };
 }
 
+const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+
 async function getProductById(id: string): Promise<Product> {
   try {
-    const res = await fetch(`http://localhost:5002/api/products/${id}`, {
+    const res = await fetch(`${BASE_URL}/api/products/${id}`, {
       cache: 'no-store'
     });
     if (!res.ok) {

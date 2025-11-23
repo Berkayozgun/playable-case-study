@@ -34,7 +34,8 @@ export default function AdminCustomerList() {
             const token = localStorage.getItem('token');
             if (!token) return;
 
-            const res = await fetch('http://localhost:5002/api/admin/customers', {
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+            const res = await fetch(`${BASE_URL}/api/admin/customers`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
@@ -55,7 +56,8 @@ export default function AdminCustomerList() {
             const token = localStorage.getItem('token');
             if (!token) return;
 
-            const res = await fetch(`http://localhost:5002/api/admin/customers/${customerId}/orders`, {
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+            const res = await fetch(`${BASE_URL}/api/admin/customers/${customerId}/orders`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 

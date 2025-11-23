@@ -29,7 +29,8 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
 
     const fetchReviews = async () => {
         try {
-            const res = await fetch(`http://localhost:5002/api/reviews/product/${productId}`);
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+            const res = await fetch(`${BASE_URL}/api/reviews/product/${productId}`);
             if (res.ok) {
                 const data = await res.json();
                 setReviews(data);
@@ -54,7 +55,8 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
                 return;
             }
 
-            const res = await fetch(`http://localhost:5002/api/reviews/product/${productId}`, {
+            const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+            const res = await fetch(`${BASE_URL}/api/reviews/product/${productId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

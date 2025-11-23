@@ -6,6 +6,8 @@ import Image from "next/image"; // Image eklendi
 import { useEffect, useState } from 'react'; // useState ve useEffect eklendi
 import { useRouter } from 'next/navigation'; // useRouter eklendi
 
+const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
+
 function ClientCartContent() {
   const [items, setItems] = useState<any[]>([]);
   const [totalPrice, setTotalPrice] = useState(0);
@@ -50,7 +52,7 @@ function ClientCartContent() {
         quantity: item.quantity,
       }));
 
-      const res = await fetch('http://localhost:5002/api/orders', {
+      const res = await fetch(`${BASE_URL}/api/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5002/api/orders';
+const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
 
 interface FetchOptions extends RequestInit {
     headers?: Record<string, string>;
@@ -29,5 +29,5 @@ const fetchWithAuth = async (url: string, options: FetchOptions = {}) => {
 };
 
 export const getMyOrders = async () => {
-    return fetchWithAuth(`${API_URL}/myorders`);
+    return fetchWithAuth(`${BASE_URL}/api/orders/myorders`);
 };
