@@ -15,10 +15,10 @@ import './models/Product.js'; // Product modelini kaydetmek için import edildi
 dotenv.config();
 
 const app = express();
-const PORT = 5002; // Port çakışmasını önlemek için 5002'ye geçildi
+const PORT = process.env.PORT || 5002; // Port çakışmasını önlemek için 5002'ye geçildi
 
 app.use(express.json());
-app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }));
 
 console.log('------------------------------------------');
 console.log('🚀 Backend Server Başlatılıyor...');
