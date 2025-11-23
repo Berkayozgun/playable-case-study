@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5002/api/auth';
+const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5002').replace(/\/$/, '');
 
 interface FetchOptions extends RequestInit {
     headers?: Record<string, string>;
@@ -30,7 +30,7 @@ const fetchWithAuth = async (url: string, options: FetchOptions = {}) => {
 };
 
 export const register = async (userData: any) => {
-    const data = await fetchWithAuth(`${API_URL}/register`, {
+    const data = await fetchWithAuth(`${BASE_URL}/api/auth/register`, {
         method: 'POST',
         body: JSON.stringify(userData),
     });
@@ -43,7 +43,7 @@ export const register = async (userData: any) => {
 };
 
 export const login = async (userData: any) => {
-    const data = await fetchWithAuth(`${API_URL}/login`, {
+    const data = await fetchWithAuth(`${BASE_URL}/api/auth/login`, {
         method: 'POST',
         body: JSON.stringify(userData),
     });
