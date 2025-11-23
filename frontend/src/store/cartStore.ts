@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist, devtools } from 'zustand/middleware'; // persist ve devtools eklendi
+import { persist, devtools, StorageValue, PersistStorage } from 'zustand/middleware'; // persist, devtools ve StorageValue eklendi
 import { Product } from '../types';
 
 interface CartItem extends Product {
@@ -13,6 +13,24 @@ interface CartState {
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
 }
+
+// Custom storage object for Zustand persist middleware
+const customPersistStorage: PersistStorage<CartState> = {
+  getItem: (name: string): StorageValue<CartState> | null => {
+    if (typeof window === 'undefined') return null;
+    const item = localStorage.getItem(name);
+    if (!item) return null;
+    return JSON.parse(item);
+  },
+  setItem: (name: string, value: StorageValue<CartState>): void => {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(name, JSON.stringify(value));
+  },
+  removeItem: (name: string): void => {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(name);
+  },
+};
 
 export const useCartStore = create<CartState>()(
   devtools(
@@ -65,7 +83,7 @@ export const useCartStore = create<CartState>()(
       }),
       {
         name: 'cart-storage', // localStorage key
-        getStorage: () => (typeof window !== 'undefined' ? localStorage : undefined), // Sadece istemci tarafında localStorage kullan
+        storage: customPersistStorage, // Özel depolama objemizi kullan
       }
     )
   )
