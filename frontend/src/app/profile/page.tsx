@@ -44,55 +44,55 @@ export default function ProfilePage() {
 
     return (
         <AuthGuard>
-            <div className="min-h-screen bg-gray-100 p-8">
-                <div className="max-w-7xl mx-auto">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile</h1>
+            <div className="min-h-screen bg-zinc-50 dark:bg-black p-8">
+                <div className="max-w-7xl mx-auto py-12">
+                    <h1 className="text-4xl font-extrabold text-gray-900 dark:text-zinc-50 mb-10 text-center">Profilim</h1>
 
-                    <div className="bg-white shadow rounded-lg p-6 mb-8">
-                        <h2 className="text-xl font-semibold mb-4">User Information</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="bg-white dark:bg-zinc-900 shadow-xl rounded-2xl p-8 mb-10 border border-gray-200 dark:border-zinc-700">
+                        <h2 className="text-2xl font-bold text-gray-900 dark:text-zinc-50 mb-6">Kullanıcı Bilgileri</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Name</label>
-                                <p className="mt-1 text-lg text-gray-900">{user?.name}</p>
+                                <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Ad</label>
+                                <p className="mt-1 text-lg font-semibold text-gray-900 dark:text-zinc-50">{user?.name}</p>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Email</label>
-                                <p className="mt-1 text-lg text-gray-900">{user?.email}</p>
+                                <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Email</label>
+                                <p className="mt-1 text-lg font-semibold text-gray-900 dark:text-zinc-50">{user?.email}</p>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Role</label>
-                                <p className="mt-1 text-lg text-gray-900 capitalize">{user?.role}</p>
+                                <label className="block text-sm font-medium text-gray-600 dark:text-gray-400">Rol</label>
+                                <p className="mt-1 text-lg font-semibold text-gray-900 dark:text-zinc-50 capitalize">{user?.role}</p>
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white shadow rounded-lg p-6">
-                        <h2 className="text-xl font-semibold mb-4">Order History</h2>
+                    <div className="bg-white dark:bg-zinc-900 shadow-xl rounded-2xl p-8 border border-gray-200 dark:border-zinc-700">
+                        <h2 className="text-2xl font-bold text-gray-900 dark:text-zinc-50 mb-6">Sipariş Geçmişi</h2>
                         {loading ? (
-                            <p>Loading orders...</p>
+                            <p className="text-gray-700 dark:text-gray-300">Siparişler yükleniyor...</p>
                         ) : error ? (
                             <p className="text-red-500">{error}</p>
                         ) : orders.length === 0 ? (
-                            <p className="text-gray-500">No orders found.</p>
+                            <p className="text-gray-500 dark:text-gray-400">Henüz siparişiniz bulunmamaktadır.</p>
                         ) : (
-                            <div className="space-y-4">
+                            <div className="space-y-6">
                                 {orders.map((order) => (
-                                    <div key={order._id} className="border rounded-lg p-4">
-                                        <div className="flex justify-between items-center mb-2">
-                                            <span className="font-medium text-gray-700">Order ID: {order._id}</span>
-                                            <span className="text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString()}</span>
+                                    <div key={order._id} className="border border-gray-200 dark:border-zinc-700 rounded-lg p-5 bg-gray-50 dark:bg-zinc-800">
+                                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3">
+                                            <span className="font-medium text-gray-800 dark:text-zinc-100 text-lg">Sipariş ID: {order._id.slice(-8)}</span>
+                                            <span className="text-sm text-gray-500 dark:text-gray-400 mt-1 sm:mt-0">Tarih: {new Date(order.createdAt).toLocaleDateString('tr-TR')}</span>
                                         </div>
-                                        <div className="space-y-2">
+                                        <div className="space-y-3 mb-4">
                                             {order.items.map((item, index) => (
-                                                <div key={index} className="flex justify-between text-sm">
-                                                    <span>{item.product?.name || 'Unknown Product'} (x{item.quantity})</span>
-                                                    <span>${item.price * item.quantity}</span>
+                                                <div key={index} className="flex justify-between text-base text-gray-700 dark:text-gray-300">
+                                                    <span>{item.product?.name || 'Bilinmeyen Ürün'} (x{item.quantity})</span>
+                                                    <span>{(item.price * item.quantity).toFixed(2)} TL</span>
                                                 </div>
                                             ))}
                                         </div>
-                                        <div className="mt-4 pt-2 border-t flex justify-between font-bold">
-                                            <span>Total</span>
-                                            <span>${order.totalAmount}</span>
+                                        <div className="mt-4 pt-4 border-t border-gray-300 dark:border-zinc-700 flex justify-between font-bold text-lg text-gray-900 dark:text-zinc-50">
+                                            <span>Toplam</span>
+                                            <span>{order.totalAmount.toFixed(2)} TL</span>
                                         </div>
                                     </div>
                                 ))}
